@@ -1,12 +1,8 @@
 import { createClient } from '@supabase/supabase-js';
 
-const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
-const anon = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string;
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string;
 
-export const isConfigured = Boolean(url && anon);
+export const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
-export const sb = createClient(
-  url || 'https://placeholder.supabase.co',
-  anon || 'placeholder-anon-key',
-  { auth: { persistSession: true, autoRefreshToken: true } }
-);
+export default supabase;
