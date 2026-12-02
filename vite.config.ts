@@ -11,7 +11,7 @@ const flatImports: Plugin = {
   resolveId(source, importer) {
     if (!importer) return null;
     const m = source.match(/^(?:\.\.?\/)(?:pages|components|lib)\/(.+)$/);
-    return m ? './' + m.group(1) : null;
+    return m ? './' + m[1] : null;
   },
 };
 
