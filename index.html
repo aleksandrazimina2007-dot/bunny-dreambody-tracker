@@ -1,19 +1,34 @@
-<script>
-  (function () {
-    function show(text) {
-      var d = document.createElement('pre');
-      d.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;background:#fff;color:#c00;font-size:11px;padding:8px;white-space:pre-wrap;max-height:50vh;overflow:auto;';
-      d.textContent = text;
-      document.body.appendChild(d);
-    }
-    window.addEventListener('error', function (e) {
-      show('Ошибка: ' + (e.message || '') + '\n' + (e.filename || '') + ':' + (e.lineno || '') + (e.error && e.error.stack ? '\n' + e.error.stack : ''));
-    });
-    window.addEventListener('unhandledrejection', function (e) {
-      var r = e.reason;
-      show('Promise: ' + ((r && (r.stack || r.message)) || String(r)));
-    });
-  })();
-</script>
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#fff0f5" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Bunny Tracker" />
+    <link rel="manifest" href="/manifest.json" />
+    <title>Bunny Dreambody Tracker ♡</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/main.tsx"></script>
+    <script>
+      (function () {
+        function show(text) {
+          var d = document.createElement('pre');
+          d.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;background:#fff;color:#c00;font-size:11px;padding:8px;white-space:pre-wrap;max-height:50vh;overflow:auto;';
+          d.textContent = text;
+          document.body.appendChild(d);
+        }
+        window.addEventListener('error', function (e) {
+          show('Ошибка: ' + (e.message || '') + '\n' + (e.filename || '') + ':' + (e.lineno || '') + (e.error && e.error.stack ? '\n' + e.error.stack : ''));
+        });
+        window.addEventListener('unhandledrejection', function (e) {
+          var r = e.reason;
+          show('Promise: ' + ((r && (r.stack || r.message)) || String(r)));
+        });
+      })();
+    </script>
   </body>
 </html>
