@@ -1,8 +1,13 @@
-import { createClient } from '@supabase/supabase-js';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string;
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string;
+const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
+const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+export const isConfigured = Boolean(url && anonKey);
 
-export default supabase;
+export const sb: SupabaseClient = createClient(
+  url ?? 'https://placeholder.supabase.co',
+  anonKey ?? 'placeholder-anon-key'
+);
+
+export default sb;
