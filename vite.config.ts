@@ -1,39 +1,29 @@
-import { defineConfig, type Plugin } from 'vite';
+import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-import fs from 'node:fs';
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 
-// Все файлы проекта лежат в корне (плоско), а код ссылается на ./pages/...,
-// ../lib/... и ../components/... — плагин переводит эти пути в корневые файлы.
-const flatImports: Plugin = {
-  name: 'flat-imports',
-  enforce: 'pre',
-  resolveId(source, importer) {
-    if (!importer) return null;
-    const m = source.match(/^(?:\.\.?\/)(?:pages|components|lib)\/(.+)$/);
-    return m ? './' + m[1] : null;
-  },
-};
-
-// PWA-файлы лежат в корне, а браузер ищет их по путям /manifest.json и /icons/...
-// Плагин копирует их в dist при сборке.
-const copyPwaAssets: Plugin = {
-  name: 'copy-pwa-assets',
-  apply: 'build',
-  closeBundle() {
-    const out = path.resolve(process.cwd(), 'dist');
-    fs.mkdirSync(path.join(out, 'icons'), { recursive: true });
-    for (const f of ['manifest.json', 'sw.js']) {
-      const s = path.resolve(process.cwd(), f);
-      if (fs.existsSync(s)) fs.copyFileSync(s, path.join(out, f));
-    }
-    for (const f of ['icon-192.png', 'icon-512.png']) {
-      const s = path.resolve(process.cwd(), f);
-      if (fs.existsSync(s)) fs.copyFileSync(s, path.join(out, 'icons', f));
-    }
-  },
-};
+const prefixes = ['./pages/', './components/', './lib/', '../pages/', '../components/'];
 
 export default defineConfig({
-  plugins: [react(), flatImports, copyPwaAssets],
+  plugins: [
+    {
+      name: 'flat-import-fallback',
+      enforce: 'pre',
+      resolveId(source, importer) {
+        if (!importer || !source.startsWith('.')) return null;
+        if (!prefixes.some((p) => source.startsWith(p))) return null;
+        const dir = path.dirname(importer);
+        const realPaths = ['.tsx', '.ts', '.jsx', '.js'].map((ext) => path.join(dir, source + ext));
+        if (realPaths.some((c) => existsSync(c))) return null;
+        const base = source.split('/').pop() as string;
+        for (const ext of ['.tsx', '.ts', '.jsx', '.js']) {
+          const candidate = path.join(dir, base + ext);
+          if (existsSync(candidate)) return candidate;
+        }
+        return null;
+      },
+    },
+    react(),
+  ],
 });
