@@ -33,3 +33,27 @@ export function greeting(): string {
   if (h < 18) return 'Добрый день';
   return 'Добрый вечер';
 }
+
+type AnyEntry = Record<string, any>;
+
+const pickNum = (o: AnyEntry, keys: string[]): number => {
+  for (const k of keys) {
+    const v = o?.[k];
+    if (v != null && !Number.isNaN(Number(v))) return Number(v);
+  }
+  return 0;
+};
+
+export function summarizeDay(entries: AnyEntry[]): {
+  kcal: number; protein: number; carbs: number; fat: number;
+} {
+  const list = Array.isArray(entries) ? entries : [];
+  let kcal = 0, protein = 0, carbs = 0, fat = 0;
+  for (const e of list) {
+    kcal += pickNum(e, ['kcal', 'calories', 'cal', 'kcal_total']);
+    protein += pickNum(e, ['protein', 'protein_g', 'p', 'proteins']);
+    carbs += pickNum(e, ['carbs', 'carbohydrates', 'carbs_g', 'c']);
+    fat += pickNum(e, ['fat', 'fat_g', 'f', 'fats']);
+  }
+  return { kcal, protein, carbs, fat };
+}
