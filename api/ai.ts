@@ -1,5 +1,5 @@
 // Vercel Serverless Function: Bunny-ИИ. Ключ OpenAI хранится только на сервере.
-export const config = { runtime: 'nodejs18.x' };
+
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
