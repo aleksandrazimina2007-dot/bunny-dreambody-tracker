@@ -3,8 +3,6 @@ import react from '@vitejs/plugin-react';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 
-const prefixes = ['./pages/', './components/', './lib/', '../pages/', '../components/'];
-
 export default defineConfig({
   plugins: [
     {
@@ -12,13 +10,13 @@ export default defineConfig({
       enforce: 'pre',
       resolveId(source, importer) {
         if (!importer || !source.startsWith('.')) return null;
-        if (!prefixes.some((p) => source.startsWith(p))) return null;
         const dir = path.dirname(importer);
-        const realPaths = ['.tsx', '.ts', '.jsx', '.js'].map((ext) => path.join(dir, source + ext));
-        if (realPaths.some((c) => existsSync(c))) return null;
-        const base = source.split('/').pop() as string;
-        for (const ext of ['.tsx', '.ts', '.jsx', '.js']) {
-          const candidate = path.join(dir, base + ext);
+        const exts = ['.tsx', '.ts', '.jsx', '.js'];
+        const direct = exts.map((e) => path.join(dir, source + e));
+        if (direct.some((c) => existsSync(c))) return null;
+        const base = path.basename(source);
+        for (const e of exts) {
+          const candidate = path.join(dir, base + e);
           if (existsSync(candidate)) return candidate;
         }
         return null;
