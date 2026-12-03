@@ -1,5 +1,5 @@
 // Транскрипция голоса через OpenAI Whisper (если SpeechRecognition недоступен).
-export const config = { runtime: 'nodejs18.x' };
+
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
